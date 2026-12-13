@@ -6,8 +6,14 @@
   position: relative;
 }
 
+.header {
+  text-decoration: underline;
+  text-decoration-color: core.colorfunction(blue, base);
+}
+
 .form {
   @extend %form;
+  margin-top:24px;
   &-input {
     &-text {
       @extend %form-input-text;
