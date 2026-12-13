@@ -1,0 +1,34 @@
+{
+  "name": "eleventy-3-test",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "critical": "sass --style compressed --no-source-map src/sass/critical.scss:src/critical/critical.css",
+    "watch:critical": "sass --style compressed --no-source-map --watch src/sass/critical.scss:src/critical/critical.css",
+    "watch:eleventy": "rm -rf dist && ELEVENTY_RUN_MODE=serve npx --node-options='--experimental-require-module' @11ty/eleventy --serve",
+    "serve": "npm-run-all --parallel watch:eleventy watch:critical",
+    "serviceworker:create": "node src/_eleventy/utilities/service-worker-create.js",
+    "serviceworker:min": "terser disc-service-worker.js -o disc-service-worker-min.js",
+    "build:start": "rm -rf dist && ELEVENTY_RUN_MODE=build npx --node-options='--experimental-require-module' @11ty/eleventy",
+    "build": "npm-run-all --sequential serviceworker:create serviceworker:min build:start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "dotenv": "^18.0.10",
+    "eleventy-plugin-rev": "^2.0.0",
+    "eleventy-sass": "^3.0.0-beta.0",
+    "html-minifier-terser": "^7.2.0",
+    "node-sprite-generator": "^0.10.2",
+    "npm-run-all2": "^9.0.4",
+    "sass": "^1.108.2",
+    "terser": "^5.36.0"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.5.6": true
+  }
+}

@@ -1,0 +1,31 @@
+@use '../core' as core;
+
+@font-face {
+  font-family: "assistant";
+  src: local("assistant"), url("/fonts/assistantLight.woff") format("woff");
+  font-display: swap;
+}
+
+body {
+  background: core.colorfunction(white, base);
+  font-family: "assistant", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+  color: core.colorfunction(black, dark25);
+  &:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+a {
+  color: core.colorfunction(green, dark15);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 1.75s;
+}
+ :root {
+  interpolate-size: allow-keywords;
+ }

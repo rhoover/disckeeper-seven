@@ -1,0 +1,127 @@
+@use "../core" as *;
+@use "../helpers" as *;
+@use "../component-helpers" as *;
+
+header {
+  position: fixed;
+  top: 0px;
+  width: 100vw;
+  height: 80px;
+  display: grid;
+  grid-template-columns: .25fr 1fr .25fr;
+  align-items: center;
+  justify-items: center;
+  color: colorfunction(white, base);
+  background-image: linear-gradient(rgba(colorfunction(blue, light15), 1.0), rgba(colorfunction(blue, base), 1.0));
+  border-bottom: 1px solid colorfunction(blue, dark35);
+  z-index: 55;
+}
+
+.back-button {
+  grid-column: 1 / 2;
+  @extend %header-button;
+  svg {
+    @extend %header-button-svg;
+    fill: colorfunction(white, light25);
+  }
+  &-text {
+    
+    color: colorfunction(white, base);
+    text-shadow: -1px 1px 2px rgba(colorfunction(black, base), 0.15),1px 1px 2px rgba(colorfunction(black, base), 0.15),1px -1px 2px rgba(colorfunction(black, base), 0.15),-1px -1px 2px rgba(colorfunction(black, base), 0.15);
+  }
+}
+
+.title {
+  grid-column: 2 / 3;
+  width: 100%;
+  display: grid;
+  // grid-template-columns: 1fr 1fr;
+  grid-template-columns: 35% 1fr;
+  align-items: center;
+  justify-items: center;
+  &-icon {
+    justify-self: end;
+    aspect-ratio: auto 1 / 1;
+    background-repeat: no-repeat;
+    background-size: cover;
+    filter: drop-shadow(0px 0px 2px white);
+    @include tablet-breakpoint {
+      margin-right: 16px;
+    }
+  }
+  &-text {
+    font-size: var(--step-h4);
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    &:hover {
+      color: colorfunction(white, base);
+      text-shadow: 0px 0px 7px colorfunction(black, base);
+    }
+    @include tablet-breakpoint {
+      
+      justify-self: start;
+      margin-left: 16px;
+    }
+  }
+}
+
+.menu-button {
+  grid-column: 3 / 4;
+  @extend %header-button;
+  &-text {
+    color: colorfunction(white, base);
+    align-self: start;
+    text-shadow: -1px 1px 2px rgba(colorfunction(black, base), 0.15),1px 1px 2px rgba(colorfunction(black, base), 0.15),1px -1px 2px rgba(colorfunction(black, base), 0.15),-1px -1px 2px rgba(colorfunction(black, base), 0.15);
+    &-red {
+      color: rgb(255,0,0);
+    }
+  }
+}
+
+//https://codepen.io/samikeijonen/pen/jqvxdL
+.menu-toggle {
+  font-size: 0.875rem;  
+}
+
+.icon {
+	fill: currentColor;
+	height: 16px;
+	width: 16px;
+}
+
+/* Menu toggle styles. */
+
+.icon-menu-toggle {
+	width: 32px;
+	height: 32px;
+  fill: colorfunction(white, base);
+  &-red {
+    fill: rgb(255,0,0);
+  }
+}
+
+/* Animate menu icon (lines). */
+.svg-menu-toggle .line {
+  transform: rotate(0) translateY(0) translateX(0);
+  transform-origin: 16px 16px;
+  @extend %animate-helper;
+}
+.svg-menu-toggle .line-1 {
+  transform-origin: 16px 40px;
+}
+.svg-menu-toggle .line-3 {
+  transform-origin: 16px 72px;
+}
+
+.menu-toggle.opened .svg-menu-toggle .line-1 {
+  transform: rotate(45deg) translateY(10.4px) translateX(-4.8px);
+  color: colorfunction(red, dark25);
+}
+.menu-toggle.opened .svg-menu-toggle .line-2 {
+  opacity: 0;
+}
+.menu-toggle.opened .svg-menu-toggle .line-3 {
+  transform: rotate(-45deg) translateY(0px) translateX(0px);
+  color: colorfunction(red, dark25);
+}

@@ -1,0 +1,71 @@
+@use "../core" as core;
+@use "../helpers" as helper;
+@use "../component-helpers" as component;
+
+.form {
+  @extend %form;
+  grid-template-rows: repeat(4, max-content);
+  &-input {
+    &-text {
+      @extend %form-input-text;
+      &:focus {
+        outline: none;
+      }
+    }
+    &-label {
+      @extend %form-input-label;
+      display: block;
+      transform: translateY(0px);
+    }
+  }
+  &-submit {
+    @extend %form-input-button;
+    @extend %box-shadow;
+  }
+  &-required {
+    font-size: var(--step-2);
+    color: core.colorfunction(red, base);
+    padding: 8px;
+    &-error {
+      border: 1px solid core.colorfunction(red, base);
+      border-radius: 8px;
+    }
+  }
+}
+
+.dialog {
+  @extend %dialog;
+  & p {
+    font-size: inherit;
+  }
+  & button {
+    @extend %form-input-button;
+    font-size: inherit;
+    margin-top: 16px;
+    width: 100%;
+  }
+}
+
+.name {
+  font-weight: 700;
+}
+
+// for success & exists box
+@keyframes show {
+  from {
+      opacity: 0;
+  }
+  to {
+      opacity: 1;
+  }
+}
+
+// for backdrop
+keyframes show-backdrop {
+  from {
+      opacity: 0;
+  }
+  to {
+      opacity: 1;
+  }
+}

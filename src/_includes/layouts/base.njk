@@ -1,0 +1,55 @@
+---
+eleventyComputed:
+  meta:
+    "@context": "https://schema.org"
+    "@type": "WebSite"
+    "name": "DiscScoring"
+    "about": "Lightweight and Elegant Disc Golf Score Keeping"
+    "url": "https://discscoring.com{{ page.url }}"
+    "mainEntityOfPage": "https://discscoring.com/"
+    "screenshot": "https://discscoring.com/img/vermont-beertrail-screenshot.png"
+    "audience": "Disc golf players"
+    "inLanguage": "en-US"
+    "isAccessibleForFree": "true"
+    "datePublished": "{{ page.date | dateFormat }}"
+    "logo":
+      "@type": "ImageObject"
+      "url": "https://discscoring.com/img/discscoring-logo-webp"
+    "publisher":
+      "@type": "Organization"
+      "@id": "https://discscoring.com/#publisher"
+      "name": "Moosedog Studios"
+      "description": "Creating Custom Web Sites and Web Apps: Made in Vermont"
+      "url": "https://moosedog.io"
+      "email": "robin@moosedog.io"
+      "logo":
+        "@type": "ImageObject"
+        "url": "https://discscoring.com/img/moosedog-logo.png"
+      "contactPoint":
+        "@type": "ContactPoint"
+        "@id": "https://discscoring.com/#contactpoint"
+        "name": "Robin Hoover"
+        "email": "robin@moosedog.io"
+        "telephone": "+18026962455"
+        "contactType": "Web Developer"
+---
+
+  {% include 'components/head-element.njk' %}
+
+  <body>
+    
+    {% include "components/header.njk" %}
+    {% include "components/nav.njk" %}
+
+    <main class="{{ page.fileSlug or 'home' }}" >
+
+      {{ content | safe }}
+
+    </main>
+
+      {% include "components/scroll-button.njk" %}
+      {% include "components/share-button.njk" %}
+
+      {% include "components/inlines.njk" %}
+      
+  </body>

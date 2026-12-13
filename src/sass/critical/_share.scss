@@ -1,0 +1,5 @@
+@use "../component-helpers/" as *;
+
+.share-button {
+  @extend %side-button
+}

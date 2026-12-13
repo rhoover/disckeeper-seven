@@ -1,0 +1,120 @@
+@use "../core" as core;
+@use "../helpers" as helper;
+@use "../component-helpers" as component;
+
+.maps {
+  min-height: auto;
+  &-label {
+    font-weight: 700;
+    font-size: var(--step-h5);
+  }
+  &-select {
+    appearance: base-select;
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    border: 2px solid core.colorfunction(blue, base);
+    font-size: var(--step-h2);
+    &::picker(select) { // this is the dropdown picker
+      appearance: base-select;
+      max-block-size: 60vh;
+      border-radius: 0px 0px 16px 16px;
+      box-shadow: 0px 10px 13px -7px #000000, 1px 5px 15px 5px rgba(0,0,0,0);
+    }
+    &::picker-icon {
+      color: core.colorfunction(blue, base);
+    }
+  }
+  &-option {
+    font-size: var(--step-h3);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px;
+    border-bottom: 1px solid core.colorfunction(blue, base);
+    cursor: pointer;
+    &:hover {
+      background-color: rgba(core.colorfunction(blue, base), 0.25);
+    }
+    & svg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      & path {
+        fill: rgba(core.colorfunction(blue, base), 0.65) !important;
+      }
+    }
+  }
+  &-courtesy {
+    position: relative;
+    font-weight: 700;
+    margin-top: 16px;
+    &::after {  
+      content: '';
+      display: block;
+      position: absolute;
+      width: 79px;       /* Set your desired width */
+      height: 25px;      /* Set your desired height */
+      background-image: url('../img/logo-small.png');
+      background-size: cover;
+      background-repeat: no-repeat;
+      
+      /* Position it where you want relative to the parent */
+      // bottom: 10px;
+      right: 0px;
+      top: -5px;
+    }
+  }
+}
+
+#map {
+  height: 65vh;
+  border: 1px solid core.colorfunction(blue, base);
+  border-radius: 8px;
+}
+
+// google shit for the infowindow
+div.gm-style {
+  font-family: "assistant";
+}
+
+.gm-ui-hover-effect>span {
+  background-color: red;
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0px !important;
+  opacity: 1;
+}
+
+.gm-style .gm-style-iw-c {
+  border: 1px solid core.colorfunction(blue, base);
+  padding: 8px 8px 16px 8px!important;
+}
+.gm-style-iw-chr {
+  background: core.colorfunction(blue, light75);
+  border-bottom: 1px solid core.colorfunction(blue, base);
+  margin: -8px -8px 8px -8px;
+}
+
+.gm-style-iw-d {
+  overflow: hidden !important;
+  border: 1px solid core.colorfunction(blue, base);
+  border-radius: 8px;
+  padding: 8px;
+  & div {
+    display: grid;
+    grid-template-rows: max-content;
+    row-gap: 8px;
+    & h3 {
+      border-bottom: 1px solid core.colorfunction(blue, base);
+    }
+    &  p {
+      font-size: var(--step-h5);
+      & a {
+        font-size: var(--step-h4);
+        font-weight: 700;
+        padding-bottom: 12px;
+      }
+    }
+  }
+}

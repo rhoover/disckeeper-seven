@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>{{ title }}</title>
+    
+    <!-- Service Worker Initialize -->
+    {% if projectEnv.environment == "build" %}
+      {% set js %}
+        {% include "../../js/inline/disc-sw-register.js" %}
+      {% endset %}
+      <script>
+        {{ js | jsmin | safe }}
+      </script>
+    {% endif %}
+    
+    {% include 'components/head/styles.njk' %}
+
+    {% include 'components/head/meta-generic.njk' %}
+
+    {% include 'components/head/meta-facebook.njk' %}
+
+    {% include 'components/head/meta-twitter.njk' %}
+
+    {% include 'components/head/links.njk' %}
+    
+    <!-- JSON-LD Structured Data -->
+    {% schemaDataShortCode meta %}
+
+  </head>

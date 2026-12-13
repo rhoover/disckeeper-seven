@@ -1,0 +1,21 @@
+---
+  layout: layouts/base.njk
+  title: DiscScoring - Courses Maps
+  permalink: "/maps.html"
+---
+
+<section class="maps-choose">
+  <label for="state-select" class="maps-label">Pick A State To See A Map Of All Its Courses:</label>
+  <select name="states" id="state-select" class="maps-select">
+    <option value="" class="maps-option"></option>
+    {% for state in states %}
+      <option value="{{ state.code }}" data-lat="{{ state.latitude }}" data-lon="{{ state.longitude }}" class="maps-option">{% stateSvg state.name %} {{ state.name }}</option>
+    {% endfor %}
+  </select>
+</section>
+
+<p class="maps-courtesy">Course Data Courtesy of the <a href="https://www.pdga.com/">PDGA</a></p>
+
+<section id="map" data-state></section>
+
+

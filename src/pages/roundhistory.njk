@@ -1,0 +1,18 @@
+---
+  layout: layouts/base.njk
+  title: DiscScoring - Round History
+  permalink: "/roundhistory.html"
+---
+
+<a href="/statistics.html" class="stats">Check out cool graphs of your course statistics! ➤</a>
+
+<section class="choose"><p class="choose-text">Incoming Data...</p></section>
+
+{# <section class="rounds"></section> #}
+
+<dialog class="round-modal">
+  {# <section class="round-modal-header"></section> #}
+  <button class="round-modal-close">Close</button>
+  <section class="round-modal-content"></section>
+  {% include "components/scroll-button-modal.njk" %}
+</dialog>

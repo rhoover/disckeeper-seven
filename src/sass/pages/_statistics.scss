@@ -1,0 +1,224 @@
+@use "../core" as core;
+@use "../helpers" as helper;
+@use "../component-helpers" as component;
+
+.courses {
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+  &-wait {
+    text-align: center;
+    padding: 16px;
+    border: 1px solid core.colorfunction(blue, base);
+    border-radius: 8px;
+  }
+}
+
+.course-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  row-gap: 16px;
+  align-items: center;
+  justify-items: center;
+  padding: 16px;
+  border-radius: 4px;
+  border: 1px solid core.colorfunction(blue, base);
+  background: core.colorfunction(white, light55);
+  @extend %box-shadow;
+  &-name {
+    grid-column: 1 / 3;
+    font-size: var(--step-3);
+    font-weight: 700;
+  }
+  &-button {
+    @extend %form-input-button;
+    font-size: var(--step-0);
+    font-weight: 700;
+    width: 90%;
+  }
+  & [data-choice="round"] {
+    grid-row: 2 / 3;
+    grid-column: 1 / 2;
+  }
+  & [data-choice="holes"] {
+    grid-row: 2 / 3;
+    grid-column: 2 / 3;
+  }
+  &-count {
+    grid-column: 1 / 3;
+    font-size: var(--step-0);
+  }
+}
+
+// holes modal dialog
+.holes {
+  @extend %dialog;
+  padding: 0px;
+  &[open] {
+    display: grid;
+    position: relative;
+    grid-template-rows: max-content max-content 1fr;
+    padding: 0px;
+    width: 100%;
+  }
+  &-header {
+    @extend %modal-header;
+      border-bottom: 1px solid core.colorfunction(blue, base);
+      color: core.colorfunction(black, base);
+      display: flex;
+      flex-direction: column;
+      row-gap: 16px;
+      justify-content: space-between;
+    &-text {
+      @extend %modal-header-text;
+      font-size: var(--step-2);
+      font-weight: 700;
+    }
+  }
+  &-close {
+    @extend %modal-close-button;
+    margin-right: 0px;
+    margin: 16px 16px 16px 16px;
+  }
+  &-chart {
+      display: grid;
+      row-gap: 16px;
+      padding: 16px 16px;
+      color: core.colorfunction(black, base);
+      overflow-y: scroll;
+    &-hole {
+      border: 1px solid core.colorfunction(blue, base);
+      border-radius: 8px;
+      @extend %box-shadow;
+    }
+  }
+}
+
+// course modal dialog
+.course {
+  @extend %dialog;
+  padding: 0px;
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    height: 80vh;
+    width: 100vw;
+  }
+  &-header {
+    @extend %modal-header;
+    &-text {
+      @extend %modal-header-text;
+    }
+  }
+  &-close {
+    @extend %modal-close-button;
+    margin-right: 0px;
+    margin: 16px 16px 16px 16px;
+  }
+  &-chart {
+    // margin-top: 16px;
+    border-top: 1px solid core.colorfunction(blue, base);
+    width: 100%;
+    flex: 1;
+    min-height: 200px;
+  }
+}
+
+h3 {
+  margin-bottom: 32px;
+}
+details {
+  padding: 16px;
+  border: 1px solid core.colorfunction(blue, base);
+  border-radius: 8px;
+  background-color: core.colorfunction(white, light35);
+  // @extend %box-shadoow;
+  @extend %animate-helper;
+  box-shadow:
+  0.4px 0.4px 0.6px rgba(0, 0, 0, 0.027),
+  0.8px 0.8px 1.4px rgba(0, 0, 0, 0.039),
+  1.4px 1.4px 2.4px rgba(0, 0, 0, 0.048),
+  2.2px 2.2px 3.7px rgba(0, 0, 0, 0.056),
+  3.2px 3.2px 5.5px rgba(0, 0, 0, 0.064),
+  4.7px 4.7px 8px   rgba(0, 0, 0, 0.072),
+  7px 7px 12.1px    rgba(0, 0, 0, 0.081);
+  & summary {
+    width: 100%;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-around;
+    font-size: var(--step-h4);
+    & svg {
+      height: 30px;
+      width: 30px;
+      transition: transform 0.5s ease-out;
+      transform-origin: center;
+    }
+  }
+  & div.buttons {
+    display: grid;
+    row-gap: 16px;
+    & button {
+      width: 100%;
+      padding: 8px 0px 8px 0px;
+      border: 1px solid core.colorfunction(blue, base);
+      border-radius: 8px;
+      font-size: var(--step-h4);
+    }
+  }
+}
+
+details[open] > summary {
+  border-bottom: 1px solid core.colorfunction(blue, base);
+  margin-bottom: 16px;
+}
+// this spins the arrow
+details[open] > summary svg {
+  transform: rotate(180deg);
+}
+/* 1. Modern smooth slide-down & slide-up */
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: 
+    block-size 300ms ease, 
+    content-visibility 300ms allow-discrete;
+}
+
+details[open]::details-content {
+  block-size: auto;
+}
+
+/* 2. Fallback for browsers without ::details-content support */
+@supports not (interpolate-size: allow-keywords) {
+  .choose-item[open] > *:not(summary) {
+    animation: chooseItemSlideDown 250ms ease-out;
+  }
+}
+
+.scroller-modal {
+  @extend %scroller-modal;
+  &-visible {
+    @extend %scroller-modal-visible;
+  }
+}
+
+// for modal dialogs
+@keyframes show {
+  from {
+      opacity: 0;
+  }
+  to {
+      opacity: 1;
+  }
+}
+// for backdrop
+keyframes show-backdrop {
+  from {
+      opacity: 0;
+  }
+  to {
+      opacity: 1;
+  }
+}
