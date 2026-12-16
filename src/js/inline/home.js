@@ -167,6 +167,8 @@
           frontLinks.forEach(link => {
             link.classList.add('links-active');
           });
+
+          webInstall();
         };
       }); // end .thens
     }); // end addEventListener
@@ -234,6 +236,82 @@
         }); // end fetch thens
     }); // end eventListener
   }; // end loginPrimary
+
+  let webInstall = () => {
+    const installBtn = document.querySelector('#install-btn');
+    const iosGuide = document.querySelector('#ios-install-guide');
+    const closeIosGuide = document.querySelector('#close-ios-guide');
+    let legacyDeferredPrompt = null;
+
+    // 1. Check if already running in standalone/installed mode
+    const isAlreadyInstalled =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    // 2. Detect iOS/iPadOS Safari (includes iPadOS 13+ reporting as MacIntel with touch)
+    const isIos =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    const isIosSafari = isIos && isSafari;
+
+    if (!isAlreadyInstalled) { // i.e not installed
+      if ('install' in navigator) {
+        // Modern Web Install API (Chrome/Edge 158+)
+        installBtn.hidden = false;
+
+        installBtn.addEventListener('click', async () => {
+          try {
+            await navigator.install();
+            installBtn.hidden = true;
+          } catch (err) {
+            console.warn('Installation cancelled or failed:', err);
+          }
+        });
+
+      } else if (isIosSafari && iosGuide) {
+        // iOS Safari manual instruction fallback
+        installBtn.hidden = false;
+
+        installBtn.addEventListener('click', () => {
+          iosGuide.hidden = false;
+        });
+
+        if (closeIosGuide) {
+          closeIosGuide.addEventListener('click', () => {
+            iosGuide.hidden = true;
+          });
+        }
+
+      } else {
+        // Legacy Chromium fallback (< 158)
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          legacyDeferredPrompt = e;
+          installBtn.hidden = false;
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (!legacyDeferredPrompt) return;
+
+          legacyDeferredPrompt.prompt();
+          const { outcome } = await legacyDeferredPrompt.userChoice;
+
+          if (outcome === 'accepted') {
+            installBtn.hidden = true;
+          }
+          legacyDeferredPrompt = null;
+        });
+      }
+
+      // Catch-all if installed via browser UI
+      window.addEventListener('appinstalled', () => {
+        installBtn.hidden = true;
+        legacyDeferredPrompt = null;
+      });
+    };
+  }; // end webInstall
+
 
   // password show/hide toggle
   // forEach because it's on two modal dialogs
