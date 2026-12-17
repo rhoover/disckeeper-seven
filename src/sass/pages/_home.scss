@@ -52,6 +52,18 @@
     font-weight: 700;
     text-align: center;
   }
+  & #install-btn {
+    grid-column: 1 / 3;
+  }
+  & #ios-install-guide {
+    grid-column: 1 / 3;
+    & p {
+      padding-bottom: 16px;
+    }
+    & #close-ios-guide {
+      width: 100%;
+    }
+  }
 }
 
 .links {

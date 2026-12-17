@@ -29,6 +29,7 @@
   localforage.getItem('discIDB').then((idbData) => {
     if (idbData) {
       creds.innerHTML = `<p class="creds-signedup">You're already logged in ${idbData.nameFirst}, go have a great round!</p>`;
+      webInstall();
       frontLinks.forEach(link => {
         link.classList.add('links-active');
       });
@@ -238,6 +239,16 @@
   }; // end loginPrimary
 
   let webInstall = () => {
+
+    const androidInstall = `<button id="install-btn" class="creds-button" hidden>Install App</button>`;
+    const appleInstall = `<div id="ios-install-guide" hidden>
+        <p>To install this app on your iPhone or iPad, tap the <strong>Share</strong> icon in Safari's toolbar, then scroll down and tap <strong>Add to Home Screen</strong>.</p>
+        <button id="close-ios-guide" type="button" class="creds-button">Done!</button>
+      </div>`;
+
+    creds.insertAdjacentHTML('beforeend', androidInstall);
+    creds.insertAdjacentHTML('beforeend', appleInstall);
+
     const installBtn = document.querySelector('#install-btn');
     const iosGuide = document.querySelector('#ios-install-guide');
     const closeIosGuide = document.querySelector('#close-ios-guide');
