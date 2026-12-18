@@ -256,13 +256,10 @@
 
     // 1. Check if already running in standalone/installed mode
     const isAlreadyInstalled =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     // 2. Detect iOS/iPadOS Safari (includes iPadOS 13+ reporting as MacIntel with touch)
-    const isIos =
-      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
     const isIosSafari = isIos && isSafari;
 
