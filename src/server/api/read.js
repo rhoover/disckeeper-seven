@@ -26,7 +26,6 @@ const sharedHandler = async (req, res) => {
       // it's a blank file, but I need to provide something that's not rejected
       jsonPath = path.join(import.meta.dirname, '..', 'data/users', 'users.json');
     break;
-    break;
     case "login":
       jsonPath = path.join(import.meta.dirname, '..', 'data/users', 'users.json');      
     break;
