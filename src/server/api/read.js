@@ -43,8 +43,6 @@ const sharedHandler = async (req, res) => {
   }; // end switch
 
   // put together particular data for later parsing
-  let dataString = await fs.readFile(jsonPath, { encoding: 'utf8' });
-  let dataObject = await JSON.parse(dataString);
   let ownerData =  {id: req.query.id};
 
   // second switch to parse particular data and make decisions
@@ -107,18 +105,18 @@ const sharedHandler = async (req, res) => {
         };
       });
     break;
-      searchJsonDirectory('data/users', 'id', ownerData.id)
-      .then(foundUser => {
-        if (foundUser.length === 0) {
-          return res.json({message: "notfound"});
-        };
-        if (foundUser.length > 0) {
-          console.log(foundUser[0]);
+      // searchJsonDirectory('data/users', 'id', ownerData.id)
+      // .then(foundUser => {
+      //   if (foundUser.length === 0) {
+      //     return res.json({message: "notfound"});
+      //   };
+      //   if (foundUser.length > 0) {
+      //     console.log(foundUser[0]);
           
-          return res.json({message: 'found', found: foundUser[0]});
-        };
-      });
-    break;
+      //     return res.json({message: 'found', found: foundUser[0]});
+      //   };
+    //   // });
+    // break;
     case "existingRounds":
       searchJsonDirectory('data/rounds', 'belongsTo', ownerData.id)
       .then(foundRounds => {
