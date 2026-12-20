@@ -6,7 +6,7 @@ node_modules
 /src/server/pdga/config.php
 # /src/critical
 package-lock.json
-# package.json
+package.json
 disc-service-worker-min.js
 
 # local env files

@@ -58,6 +58,9 @@ const sharedHandler = async (req, res) => {
   }
 };
 
-routerCreate.post(Object.keys(ENDPOINT_CONFIG), sharedHandler);
+// routerCreate.post(Object.keys(ENDPOINT_CONFIG), sharedHandler);
+const routes = Object.keys(ENDPOINT_CONFIG).map((endpoint) => `/${endpoint}`);
+routerCreate.post(routes, sharedHandler);
+
 
 export default routerCreate;

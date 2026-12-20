@@ -71,7 +71,7 @@ let createNewCourse = {
       let whichButton = event.target.getAttribute('value');
   
       // first build  the course object
-      courseObject.courseName = createCourseForm.querySelector('#coursename').value;
+      courseObject.courseName = createCourseForm.querySelector('#courseName').value;
   
       let holeNumbers = createCourseForm.querySelector('input[name="holeradio"]:checked').value;
       let holesLengthNumber = parseInt(holeNumbers, 10);
