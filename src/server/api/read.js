@@ -1,133 +1,81 @@
 import express from "express";
-import * as fs from 'node:fs/promises';
-import path from "path";
-import { log } from "node:console";
-import {searchJsonDirectory} from './modules/searchdirectory.js';
+import path from "node:path";
+import { searchJsonDirectory } from "./modules/searchdirectory.js";
 
 const routerRead = express.Router();
 
+// Resolve the data folder reliably relative to this file
+const DATA_DIR = path.join(import.meta.dirname, "..", "data");
+
 const sharedHandler = async (req, res) => {
-  // for switch statements
-  let endpoint = path.basename(req.path);
-  // for everybody
-  let jsonPath;
-  // for checkCourses
-  let incomingCourseData;
+  const endpoint = path.basename(req.path);
+  const ownerId = req.query.id;
 
-  // first switch to establish location of particular data files
-  switch (endpoint) {
-    case "checkCourses":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/courses', 'courses.json');
-    break;
-    case "existingCourses":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/courses', 'courses.json');
-    break;
-    case "checkUsers":
-      // it's a blank file, but I need to provide something that's not rejected
-      jsonPath = path.join(import.meta.dirname, '..', 'data/users', 'users.json');
-    break;
-    case "login":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/users', 'users.json');      
-    break;
-    case "existingPlayers":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/players', 'players.json');
-    break;
-    case "checkPlayers":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/players', 'players.json');
-    break;    
-    case "existingRounds":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/rounds', 'rounds.json');
-    break;
-    default:
-    break;
-  }; // end switch
+  if (!ownerId) {
+    return res.status(400).json({ error: "Missing required 'id' query parameter." });
+  }
 
-  // put together particular data for later parsing
-  let ownerData =  {id: req.query.id};
+  try {
+    switch (endpoint) {
+      case "checkCourses": {
+        // they should all be {belongsTo: ownerID} or whatever the filter is so new searchjsondirectory handles things
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {courseID: ownerId});
+        return res.json({ message: found.length === 0 ? "goodToGo" : "exists" });
+      }
 
-  // second switch to parse particular data and make decisions
-  switch (endpoint) {
-    case "checkCourses":
-      searchJsonDirectory('data/courses', 'courseID', ownerData.id)
-      .then(foundCourse => {
-        if (foundCourse.length === 0) {
-          return res.json({message: "goodToGo"});
-        };
-        if (foundCourse.length > 0) {
-          return res.json({message: 'exists'});
-        };
-      });
-    break;
-    case "existingCourses":
-      searchJsonDirectory('data/courses', 'belongsTo', ownerData.id)
-      .then(foundCourses => {
-        return res.json({message: "allcourses", courses: foundCourses});
-      });
-    break;
-    case "checkUsers":
-      searchJsonDirectory('data/users', 'id', ownerData.id)
-      .then(foundUser => {
-        if (foundUser.length === 0) {
-          return res.json({message: "notfound"});
-        };
-        if (foundUser.length > 0) {
-          return res.json({message: 'found'});
-        };
-      });
-    break;
-    case "login":
-      searchJsonDirectory('data/users', 'id', ownerData.id)
-      .then(foundUser => {
-        if (foundUser.length === 0) {
-          return res.json({message: "notfound"});
-        };
-        if (foundUser.length > 0) {
-          console.log(foundUser[0]);
-          
-          return res.json({message: 'found', found: foundUser[0]});
-        };
-      });
-    break;
-    case "existingPlayers":
-      searchJsonDirectory('data/players', 'belongsTo', ownerData.id)
-      .then(foundPlayers => {
-        return res.json({message: "allplayers", players: foundPlayers});
-      });
-    break;
-    case "checkPlayers":
-      searchJsonDirectory('data/players', 'id', ownerData.id)
-      .then(foundPlayer => {        
-        if (foundPlayer.length === 0) {
-          return res.json({message: 'ok'});
-        };
-        if (foundPlayer.length > 0) {
-          return res.json({message: 'cant'});
-        };
-      });
-    break;
-      // searchJsonDirectory('data/users', 'id', ownerData.id)
-      // .then(foundUser => {
-      //   if (foundUser.length === 0) {
-      //     return res.json({message: "notfound"});
-      //   };
-      //   if (foundUser.length > 0) {
-      //     console.log(foundUser[0]);
-          
-      //     return res.json({message: 'found', found: foundUser[0]});
-      //   };
-    //   // });
-    // break;
-    case "existingRounds":
-      searchJsonDirectory('data/rounds', 'belongsTo', ownerData.id)
-      .then(foundRounds => {
-        return res.json({message: "allrounds", rounds: foundRounds});
-      });
-    break;
-    default:
-    break;
-  }; // end switch
-}; // end sharedHandler
+      case "existingCourses": {
+        const courses = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {belongsTo: ownerId});
+        return res.json({ message: "allcourses", courses });
+      }
 
-routerRead.get(["/checkCourses", "/login", "/existingPlayers", "/existingCourses", "/checkPlayers", "/checkUsers", "/existingRounds"], sharedHandler);
+      case "checkUsers": {
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: ownerId});
+        return res.json({ message: found.length === 0 ? "notfound" : "found" });
+      }
+
+      case "login": {
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: ownerId});
+        if (found.length === 0) {
+          return res.json({ message: "notfound" });
+        }
+        return res.json({ message: "found", found: found[0] });
+      }
+
+      case "existingPlayers": {
+        const players = await searchJsonDirectory(path.join(DATA_DIR, "players"), {belongsTo: ownerId});
+        return res.json({ message: "allplayers", players });
+      }
+
+      case "checkPlayers": {
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "players"), {id: ownerId});
+        return res.json({ message: found.length === 0 ? "ok" : "cant" });
+      }
+
+      case "existingRounds": {
+        const rounds = await searchJsonDirectory(path.join(DATA_DIR, "rounds"), {belongsTo: ownerId});
+        return res.json({ message: "allrounds", rounds });
+      }
+
+      default:
+        return res.status(404).json({ error: "Unknown endpoint" });
+    }
+  } catch (error) {
+    console.error(`Error in ${endpoint}:`, error);
+    return res.status(500).json({ error: "Internal server error", details: error.message });
+  }
+};
+
+routerRead.get(
+  [
+    "/checkCourses",
+    "/login",
+    "/existingPlayers",
+    "/existingCourses",
+    "/checkPlayers",
+    "/checkUsers",
+    "/existingRounds",
+  ],
+  sharedHandler
+);
 
 export default routerRead;

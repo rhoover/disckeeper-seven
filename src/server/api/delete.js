@@ -1,60 +1,63 @@
 import express from "express";
-import * as fs from 'node:fs/promises';
-import { unlink } from 'node:fs/promises';
-import path from "path";
-import { log } from "node:console";
-import {searchJsonDirectory} from './modules/searchdirectory.js';
+import * as fs from "node:fs/promises";
+import path from "node:path";
 
 const routerDelete = express.Router();
+const DATA_DIR = path.join(import.meta.dirname, "..", "data");
+
+// Map each delete endpoint to its subfolder
+const ENDPOINT_FOLDERS = {
+  deleteCourse: "courses",
+  deletePlayer: "players",
+  deleteRound: "rounds",
+};
+
+async function deleteJsonRecord(folder, id) {
+  // Prevent path traversal by allowing only safe ID characters
+  if (!id || typeof id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+    throw new Error("Invalid or missing record ID.");
+  }
+
+  const filePath = path.join(DATA_DIR, folder, `${id}.json`);
+
+  try {
+    await fs.unlink(filePath);
+    return true;
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      return false; // File was already missing
+    }
+    throw err;
+  }
+}
 
 const sharedHandler = async (req, res) => {
-  // for switch statements
-  let endpoint = path.basename(req.path);
-  // for everybody
-  let jsonPath;
+  const endpoint = path.basename(req.path);
+  const folder = ENDPOINT_FOLDERS[endpoint];
 
-  // first switch to establish location of particular data files
-  switch (endpoint) {
-    case "deleteCourse":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/courses', 'courses.json');      
-    break;
-    case "deletePlayer":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/players', 'players.json');      
-    break;  
-    default:
-    break;
-  }; // end switch
-
-  // put together particular data for later parsing
-  let dataString = await fs.readFile(jsonPath, { encoding: 'utf8' });
-  let dataObject = await JSON.parse(dataString);
-  let ownerData =  {id: req.query.id};
-
-  // second switch to parse particular data and make decisions
-  switch (endpoint) {
-    case "deleteCourse":
-      searchJsonDirectory('data/courses', 'courseID', ownerData.id)
-      .then(foundCourse => {
-        let courseFileName = `${ownerData.id}.json`;
-        unlink(`./data/courses/${courseFileName}`);
-        console.log(`Successfully Deleted ${courseFileName}`);
-        return res.json({message: "goodToGo"});
-      });
-    break;
-    case "deletePlayer":
-      searchJsonDirectory('data/players', 'id', ownerData.id)
-      .then(foundPlayer => {
-        let playerFileName = `${ownerData.id}.json`;
-        unlink(`./data/players/${playerFileName}`);
-        console.log(`Successfully Deleted ${playerFileName}`);
-        return res.json({message: "goodToGo"});
-      });      
-    break;  
-    default:
-    break;
+  if (!folder) {
+    return res.status(404).json({ error: "Unknown endpoint" });
   }
-}; // end sharedHandler
 
-routerDelete.get(["/deleteCourse", "/deletePlayer"], sharedHandler);
+  const recordId = req.query.id;
+
+  try {
+    const deleted = await deleteJsonRecord(folder, recordId);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "notfound", error: "Record not found." });
+    }
+
+    console.log(`Successfully deleted ${folder}/${recordId}.json`);
+    return res.json({ message: "goodToGo" });
+  } catch (error) {
+    console.error(`Error in ${endpoint}:`, error);
+    const status = error.message.includes("Invalid or missing record ID") ? 400 : 500;
+    return res.status(status).json({ error: error.message });
+  }
+};
+
+// Kept .get to match your current frontend calls (consider .delete later if updating client)
+routerDelete.get(Object.keys(ENDPOINT_FOLDERS).map((ep) => `/${ep}`), sharedHandler);
 
 export default routerDelete;

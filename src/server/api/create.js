@@ -1,90 +1,63 @@
 import express from "express";
-import { log } from "node:console";
-import * as fs from 'node:fs/promises';
-import path from "path";
-// import routerRead from "./read";
+import * as fs from "node:fs/promises";
+import path from "node:path";
 
 const routerCreate = express.Router();
+const DATA_DIR = path.join(import.meta.dirname, "..", "data");
+
+// Map each endpoint to its target subfolder and primary ID field
+const ENDPOINT_CONFIG = {
+  signup: { folder: "users", idKey: "id" },
+  createUser: { folder: "users", idKey: "id" },
+  createPlayer: { folder: "players", idKey: "id" },
+  createCourse: { folder: "courses", idKey: "courseID" },
+  createRound: { folder: "rounds", idKey: "roundID" },
+};
+
+async function writeJsonRecord(folder, id, data) {
+  if (!id || typeof id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+    throw new Error("Invalid or missing record ID.");
+  }
+
+  const dirPath = path.join(DATA_DIR, folder);
+  await fs.mkdir(dirPath, { recursive: true });
+
+  const filePath = path.join(dirPath, `${id}.json`);
+  const jsonString = JSON.stringify(data, null, 2);
+
+  // 'wx' fails immediately with error.code === 'EEXIST' if file already exists
+  await fs.writeFile(filePath, jsonString, { encoding: "utf8", flag: "wx" });
+}
 
 const sharedHandler = async (req, res) => {
-  // for switch statements
-  let endpoint = path.basename(req.path);
-  // for everybody
-  let jsonPath;
-  let updatedDataString;
-  let fileName;
+  const endpoint = path.basename(req.path);
+  const config = ENDPOINT_CONFIG[endpoint];
 
-  // first switch to establish location of particular data files
-  switch (endpoint) {
-    case "createUser":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/users', 'users.json');
-    break;
-    case "createPlayer":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/players', 'players.json');
-    break;
-    case "createCourse":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/courses', 'courses.json');
-    break;
-    case "createRound":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/rounds', 'rounds.json');
-    break;
-    default:
-    break;
-  }; // end switch
-  
-  // put together particular data as defined in above switch for later parsing
-  let dataString = await fs.readFile(jsonPath, { encoding: 'utf8' });
-  let dataObject = await JSON.parse(dataString);
-  let incomingData = req.body;
-  
-  // second switch to parse particular data and make decisions
-  switch (endpoint) {
-    case "createUser":
-      updatedDataString = JSON.stringify(incomingData, null, 2);
+  if (!config) {
+    return res.status(404).json({ error: "Unknown endpoint" });
+  }
 
-      let userHash = incomingData.id;
-      fileName = `${userHash}.json`;
-      let userJsonPath = path.join(import.meta.dirname, '..', 'data/users', fileName);
+  const incomingData = req.body;
+  if (!incomingData || typeof incomingData !== "object" || Array.isArray(incomingData)) {
+    return res.status(400).json({ error: "Invalid JSON request body." });
+  }
 
-      fs.writeFile(userJsonPath, updatedDataString);
-      return res.json({message: "success"});
-    break;
-    case "createPlayer":
-      updatedDataString = JSON.stringify(incomingData, null, 2);
+  const recordId = incomingData[config.idKey];
 
-      let playerHash = incomingData.id;
-      fileName = `${playerHash}.json`;
-      let playerJsonPath = path.join(import.meta.dirname, '..', 'data/players', fileName);
+  try {
+    await writeJsonRecord(config.folder, recordId, incomingData);
+    return res.status(201).json({ message: "success" });
+  } catch (error) {
+    if (error.code === "EEXIST") {
+      return res.status(409).json({ message: "exists", error: "Record already exists." });
+    }
 
-      fs.writeFile(playerJsonPath, updatedDataString);
-      return res.json({message: "success"});
-    break;
-    case "createCourse":
-      updatedDataString = JSON.stringify(incomingData, null, 2);
+    console.error(`Error in ${endpoint}:`, error);
+    const status = error.message.includes("Invalid or missing record ID") ? 400 : 500;
+    return res.status(status).json({ error: error.message });
+  }
+};
 
-      let courseHash = incomingData.courseID;
-      fileName = `${courseHash}.json`;
-      let courseJsonPath = path.join(import.meta.dirname, '..', 'data/courses', fileName);
-
-      fs.writeFile(courseJsonPath, updatedDataString);
-      return res.json({message: "success"});
-    break;
-    case "createRound":      
-
-      updatedDataString = JSON.stringify(incomingData, null, 2);
-      // path with new filename creation
-      let roundHash = incomingData.roundID;
-      fileName = `${roundHash}.json`;
-      let roundJsonPath = path.join(import.meta.dirname, '..', 'data/rounds', fileName);
-
-      fs.writeFile(roundJsonPath, updatedDataString);
-      return res.json({message: "success"});
-    break;
-    default:
-    break;
-  }; // end switch
-}; // end sharedHandler
-
-routerCreate.post(["/signup", "/createPlayer", "/createCourse", "/createRound", "/createUser"], sharedHandler);
+routerCreate.post(Object.keys(ENDPOINT_CONFIG), sharedHandler);
 
 export default routerCreate;

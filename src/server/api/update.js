@@ -1,72 +1,68 @@
 import express from "express";
-import * as fs from 'node:fs/promises';
-import path from "path";
-import { clear, log } from "node:console";
-import {searchJsonDirectory} from './modules/searchdirectory.js';
+import * as fs from "node:fs/promises";
+import path from "node:path";
 
 const routerUpdate = express.Router();
+const DATA_DIR = path.join(import.meta.dirname, "..", "data");
 
-const sharedHandler = async (req, res) => {
-  // for switch statements
-  let endpoint = path.basename(req.path);
-  // for everybody
-  let jsonPath;
-  let updatedDataString;
-  let fileName;
-
-  // first switch to establish location of particular data files
-  switch (endpoint) {
-    case "updateCourse":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/courses', 'courses.json');      
-    break;
-    case "updatePrimary":
-      jsonPath = path.join(import.meta.dirname, '..', 'data/users', 'users.json');      
-    break;  
-    default:
-    break;
-  }; // end switch
-
-  // put together particular data for later parsing
-  let dataString = await fs.readFile(jsonPath, { encoding: 'utf8' });
-  let dataObject = await JSON.parse(dataString);
-  let incomingData = req.body;
-  
-  // second switch to parse particular data and make decisions
-  switch (endpoint) {
-    case "updateCourse":
-      searchJsonDirectory('data/courses', 'courseID', incomingData.courseID)
-      .then(foundCourse => {
-        
-        foundCourse[0].roundsScored++;
-
-        updatedDataString = JSON.stringify(foundCourse[0], null, 2);
-
-        fileName = `${foundCourse[0].courseID}.json`;
-        let courseJsonPath = path.join(import.meta.dirname, '..', 'data/courses', fileName);
-
-        fs.writeFile(courseJsonPath, updatedDataString);
-      });
-      
-    break;
-    case "updatePrimary":
-      searchJsonDirectory('data/users', 'id', incomingData.id)
-      .then(foundUser => {
-
-        updatedDataString = JSON.stringify(incomingData, null, 2);
-
-        // incoming player data already has courses played array updated, so will replace existing with new
-        fileName = `${foundUser[0].id}.json`;
-        let userJsonPath = path.join(import.meta.dirname, '..', 'data/users', fileName);
-
-        fs.writeFile(userJsonPath, updatedDataString);
-      });
-
-    break;  
-    default:
-    break;
+async function readJsonRecord(folder, id) {
+  if (!id || typeof id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+    return null;
   }
 
-}; // end sharedHandler
+  const filePath = path.join(DATA_DIR, folder, `${id}.json`);
+
+  try {
+    const content = await fs.readFile(filePath, "utf8");
+    return content.trim() ? { filePath, data: JSON.parse(content) } : null;
+  } catch (err) {
+    if (err.code === "ENOENT") return null;
+    throw err;
+  }
+}
+
+const sharedHandler = async (req, res) => {
+  const endpoint = path.basename(req.path);
+  const incomingData = req.body;
+
+  if (!incomingData || typeof incomingData !== "object" || Array.isArray(incomingData)) {
+    return res.status(400).json({ error: "Invalid JSON request body." });
+  }
+
+  try {
+    switch (endpoint) {
+      case "updateCourse": {
+        const record = await readJsonRecord("courses", incomingData.courseID);
+        if (!record) {
+          return res.status(404).json({ message: "notfound", error: "Course not found." });
+        }
+
+        // Safely increment roundsScored even if the field wasn't initialized yet
+        record.data.roundsScored = (Number(record.data.roundsScored) || 0) + 1;
+
+        await fs.writeFile(record.filePath, JSON.stringify(record.data, null, 2), "utf8");
+        return res.json({ message: "success", course: record.data });
+      }
+
+      case "updatePrimary": {
+        const record = await readJsonRecord("users", incomingData.id);
+        if (!record) {
+          return res.status(404).json({ message: "notfound", error: "User not found." });
+        }
+
+        // Replace existing user record with updated incoming data
+        await fs.writeFile(record.filePath, JSON.stringify(incomingData, null, 2), "utf8");
+        return res.json({ message: "success", user: incomingData });
+      }
+
+      default:
+        return res.status(404).json({ error: "Unknown endpoint" });
+    }
+  } catch (error) {
+    console.error(`Error in ${endpoint}:`, error);
+    return res.status(500).json({ error: "Internal server error", details: error.message });
+  }
+};
 
 routerUpdate.put(["/updateCourse", "/updatePrimary"], sharedHandler);
 
