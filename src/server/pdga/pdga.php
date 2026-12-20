@@ -53,10 +53,6 @@ if (empty($sessionCookie)) {
       exit;
   }
 
-  curl_close($ch);
-
-  $authData = json_decode($loginresponse, true);
-
   if ($httpCode !== 200 || empty($authData['session_name']) || empty($authData['sessid'])) {
       http_response_code(401);
     //   echo json_encode(['error' => 'PDGA login failed', 'status' => $httpCode, 'response' => $authData]);
@@ -68,6 +64,10 @@ if (empty($sessionCookie)) {
     ]);
       exit;
   }
+
+  curl_close($ch);
+
+  $authData = json_decode($loginresponse, true);
 
   // 5 Build the exact "session_name=sessid" string needed for the Cookie header
   $sessionCookie = $authData['session_name'] . '=' . $authData['sessid'];
