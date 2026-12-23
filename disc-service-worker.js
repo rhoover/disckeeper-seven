@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    let cacheName =  'discCache-fxjnPFV' ;
+    let cacheName =  'discCache-DCtfvPW' ;
 
     
   //get the array of urls
@@ -56,11 +56,6 @@
 
     // Only handle GET requests.
     if (request.method !== 'GET') return;
-  
-    // Skip Express API requests (by port or path prefix) so those files don't get cached
-    if (url.port === '8443' || url.pathname.startsWith('/api/')) {
-      return;
-    };
 
     // Don't handle non-http requests such as data: URIs.
     if (!url.protocol.startsWith('http')) return;

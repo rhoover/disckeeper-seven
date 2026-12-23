@@ -5,7 +5,7 @@
 
       incomingData.forEach((course) => {
         chooseSection.innerHTML += `
-        <button class="button" course="${course.courseID}">${course.courseName} ➤</button>
+        <button class="button" course="${course.id}">${course.courseName} ➤</button>
         `;
       }); // end forEach()
       // roundHistory.manageRoundsList(roundsData);
@@ -52,7 +52,7 @@
         incomingRoundsData.forEach((course) => {
           roundsSection.innerHTML += `
           <course-component>
-            <dialog class="course" courseid="${course.courseID}" coursename="${course.courseName}"></dialog>
+            <dialog class="course" courseid="${course.id}" coursename="${course.courseName}"></dialog>
           </course-component>
           `;
         });        
@@ -66,7 +66,7 @@
         course.innerHTML += `<button class="close">Close</button>`;
         roundsData.forEach((round) => {
 
-          if (round.courseID === course.getAttribute('courseid')) {
+          if (round.id === course.getAttribute('courseid')) {
             
             let dateReadable = new Date(round.roundDate).toLocaleDateString("en-US", dateOptions);
             // <p class="round-score"><span>Scored ${round.score}</span><br /><span>from</span><br /><span> ${round.throws} Throws</span></

@@ -93,7 +93,7 @@ let createNewCourse = {
       let hashID = generateFastHash(hashBase);
       
       // assign course id
-      courseObject.courseID = hashID;
+      courseObject.id = hashID;
 
       // then build the courseHoles array, i.e. each hole
       holesArray.length = courseObject.courseLength;
@@ -115,7 +115,7 @@ let createNewCourse = {
   }, // end createCourse
 
   checkExistingCourses(courseObject, whichButton) {
-    fetch(`${baseURL}/api/checkCourses?id=${courseObject.courseID}`)
+    fetch(`${baseURL}/api/checkCourses?id=${courseObject.id}`)
     .then(response => {
       return response.json()
     })
@@ -165,6 +165,7 @@ let createNewCourse = {
       return response.json();
     })
     .then(data => {
+        console.log(data);
       if (data.message == 'success') {
         successText.innerHTML = `${courseObject.courseName} has been created!`;
         successDialog.showModal();

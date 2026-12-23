@@ -85,7 +85,7 @@
       
       // dedupe
       let uniqueCourseNames = [
-       ...new Map(roundsData.map(item => [item.courseID, item])).values()
+       ...new Map(roundsData.map(item => [item.id, item])).values()
       ];
       
       // all the rounds for each deduped course
@@ -93,7 +93,7 @@
         const courseObj = { ...course, rounds: [] };
 
         roundsData.forEach(round => {
-          if (round.courseID === course.courseID) {
+          if (round.id === course.id) {
             courseObj.rounds.push(round);
           }
         });
@@ -135,14 +135,14 @@
         const holeStatsBtn = document.createElement('button');
         holeStatsBtn.type = 'button';
         holeStatsBtn.textContent = 'Hole Statistics';
-        holeStatsBtn.dataset.courseId = course.courseID;
+        holeStatsBtn.dataset.courseId = course.id;
         holeStatsBtn.dataset.dialog = "holes";
 
         // Create "Course Statistics" button
         const courseStatsBtn = document.createElement('button');
         courseStatsBtn.type = 'button';
         courseStatsBtn.textContent = 'Course Statistics';
-        courseStatsBtn.dataset.courseId = course.courseID;
+        courseStatsBtn.dataset.id = course.id;
         courseStatsBtn.dataset.dialog = "course";
 
         // Assemble the elements
@@ -169,7 +169,7 @@
         const buttonData = {...button.dataset};
         
         // 3. Find the matching course object from your array
-        const selectedCourse = coursesWithRounds.find(c => c.courseID === buttonData.courseId);
+        const selectedCourse = coursesWithRounds.find(c => c.id === buttonData.courseId);
 
         buttonChoice = buttonData.dialog;
         switch (buttonChoice) {

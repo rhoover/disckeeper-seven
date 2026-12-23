@@ -124,7 +124,7 @@
         insertCoursesHere.innerHTML += `
           <label class="modal-courses-item">
             ${course.courseName}
-            <input type="radio" name="course" value="${course.courseID}" />
+            <input type="radio" name="course" value="${course.id}" />
           </label>
         `;
       }); // end for loop
@@ -173,7 +173,7 @@
         formCourseData = new FormData(insertCoursesHere);
         formCourseID = formCourseData.get('course');
         
-        chosenCourse = availableCourses.courses.find(x => x.courseID === formCourseID);
+        chosenCourse = availableCourses.courses.find(x => x.id === formCourseID);
 
         // which "button" was clicked
         let action = event.target.getAttribute('action');

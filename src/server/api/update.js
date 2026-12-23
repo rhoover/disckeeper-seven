@@ -32,7 +32,7 @@ const sharedHandler = async (req, res) => {
   try {
     switch (endpoint) {
       case "updateCourse": {
-        const record = await readJsonRecord("courses", incomingData.courseID);
+        const record = await readJsonRecord("courses", incomingData.id);
         if (!record) {
           return res.status(404).json({ message: "notfound", error: "Course not found." });
         }

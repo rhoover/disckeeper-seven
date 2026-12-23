@@ -94,7 +94,7 @@
 
       // dedupe
       let uniqueCourseNames = [
-       ...new Map(roundsData.map(item => [item.courseID, item])).values()
+       ...new Map(roundsData.map(item => [item.id, item])).values()
       ];
 
       // all the rounds for each deduped course
@@ -102,7 +102,7 @@
         const courseObj = { ...course, rounds: [] };
 
         roundsData.forEach(round => {
-          if (round.courseID === course.courseID) {
+          if (round.id === course.id) {
             courseObj.rounds.push(round);
           }
         });
@@ -120,7 +120,7 @@
         
         // Generate the markup for each round inside this course
         const roundsHTML = course.rounds.map(round => `
-          <div class="choose-item-round" data-roundid="${round.roundID}">
+          <div class="choose-item-round" data-roundid="${round.id}">
             <p>Date: ${round.roundDate || ''}</p>
             <p>Score:${round.score || ''}</p>
             <p>Throws:${round.throws || ''}</p>
@@ -130,7 +130,7 @@
         // Return the <details> element containing the summary and the rounds
         return `
           <details class="choose-item" name="choose-group">
-            <summary class="choose-item-summary" data-courseid="${course.courseID}">
+            <summary class="choose-item-summary" data-id="${course.id}">
               <h2 class="choose-item-header">${course.courseName}</h2>
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 407 407" class="list-icon choose-item-svg"><path d="M386 92 204 274 21 92 0 113l204 203 203-203z"></path>
               </svg>
@@ -158,17 +158,17 @@
         // Grab the roundID from the clicked round
         const roundID = roundEl.dataset.roundid;
 
-        // Traverse up to the parent <details> to find the sibling <summary>'s courseID
+        // Traverse up to the parent <details> to find the sibling <summary>'s id
         const detailsEl = roundEl.closest('.choose-item');
-        const courseID = detailsEl.querySelector('.choose-item-summary').dataset.courseid;
+        const id = detailsEl.querySelector('.choose-item-summary').dataset.id;
 
         // 1. Find the specific course
-        const selectedCourse = coursesWithRounds.find(course => course.courseID === courseID);
+        const selectedCourse = coursesWithRounds.find(course => course.id === id);
 
         // 2. Find the round inside that course's rounds array
-        const selectedRound = selectedCourse?.rounds.find(round => round.roundID === roundID);
+        const selectedRound = selectedCourse?.rounds.find(round => round.id === id);
 
-        // Trigger your next action here (e.g., loadRoundDetails(courseID, roundID))
+        // Trigger your next action here (e.g., loadRoundDetails(id, roundID))
         roundHistory.createDialogContent(selectedRound);
       });
     }, // end clickToSeeRound

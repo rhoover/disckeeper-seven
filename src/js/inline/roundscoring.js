@@ -372,7 +372,7 @@
         score: primaryPlayer.finalScore,
         throws: primaryPlayer.finalThrows,
         courseHoles: primaryPlayer.courseHoles,
-        courseID: course.courseID,
+        courseID: course.id,
         courseName: course.courseName,
         courseLength: course.courseLength,
         roundID: course.roundID,
@@ -386,7 +386,7 @@
       // create for primary player
       let coursePlayed = {
         courseName: course.courseName,
-        courseID: course.courseID
+        courseID: course.id
       };
 
       // push into primary player if necessary
@@ -396,7 +396,7 @@
         
       } else {
 
-        let isCourseThere = primaryPlayer.coursesPlayed.find((courseTest) => courseTest.courseID == course.courseID);
+        let isCourseThere = primaryPlayer.coursesPlayed.find((courseTest) => courseTest.id == course.id);
 
         if (isCourseThere) {
           return
