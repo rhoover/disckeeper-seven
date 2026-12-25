@@ -9,32 +9,32 @@ const DATA_DIR = path.join(import.meta.dirname, "..", "data");
 
 const sharedHandler = async (req, res) => {
   const endpoint = path.basename(req.path);
-  const ownerId = req.query.id;
+  const incomingID = req.query.id;
 
-  if (!ownerId) {
+  if (!incomingID) {
     return res.status(400).json({ error: "Missing required 'id' query parameter." });
   }
 
   try {
     switch (endpoint) {
       case "checkCourses": {
-        // they should all be {belongsTo: ownerID} or whatever the filter is so new searchjsondirectory handles things
-        const found = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {courseID: ownerId});
+        // they should all be {belongsTo: incomingID} or whatever the filter is so new searchjsondirectory handles things
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {id: incomingID});
         return res.json({ message: found.length === 0 ? "goodToGo" : "exists" });
       }
 
       case "existingCourses": {
-        const courses = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {belongsTo: ownerId});
+        const courses = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {belongsTo: incomingID});
         return res.json({ message: "allcourses", courses });
       }
 
       case "checkUsers": {
-        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: ownerId});
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: incomingID});
         return res.json({ message: found.length === 0 ? "notfound" : "found" });
       }
 
       case "login": {
-        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: ownerId});
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: incomingID});
         if (found.length === 0) {
           return res.json({ message: "notfound" });
         }
@@ -42,17 +42,17 @@ const sharedHandler = async (req, res) => {
       }
 
       case "existingPlayers": {
-        const players = await searchJsonDirectory(path.join(DATA_DIR, "players"), {belongsTo: ownerId});
+        const players = await searchJsonDirectory(path.join(DATA_DIR, "players"), {belongsTo: incomingID});
         return res.json({ message: "allplayers", players });
       }
 
       case "checkPlayers": {
-        const found = await searchJsonDirectory(path.join(DATA_DIR, "players"), {id: ownerId});
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "players"), {id: incomingID});
         return res.json({ message: found.length === 0 ? "ok" : "cant" });
       }
 
       case "existingRounds": {
-        const rounds = await searchJsonDirectory(path.join(DATA_DIR, "rounds"), {belongsTo: ownerId});
+        const rounds = await searchJsonDirectory(path.join(DATA_DIR, "rounds"), {belongsTo: incomingID});
         return res.json({ message: "allrounds", rounds });
       }
 

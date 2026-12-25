@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    let cacheName =  'discCache-DCtfvPW' ;
+    let cacheName =  'discCache-uIgwNtc' ;
 
     
   //get the array of urls
@@ -15,15 +15,23 @@
 
   self.addEventListener('install', event => {
 
+    // const seedCache = async () => {
+    //   getServiceWorkerData().then(files => {
+    //     caches.open(cacheName).then(cache => {
+    //       if (cache) {
+    //         return cache.addAll(files);
+    //       }
+    //     });
+    //   });
+    // };
     const seedCache = async () => {
-      getServiceWorkerData().then(files => {
-        caches.open(cacheName).then(cache => {
-          if (cache) {
-            return cache.addAll(files);
-          }
-        });
-      });
+      const files = await getServiceWorkerData();
+      const cache = await caches.open(cacheName);
+      if (cache) {
+        return cache.addAll(files);
+      };
     };
+
 
     event.waitUntil(seedCache());
     
@@ -71,18 +79,15 @@
       url.hostname.endsWith('.google.com')
     ) {
       return;
-    }
-    // if (url.origin === 'https://fonts.gstatic.com') return;
-    // if (url.origin === 'https://fonts.googleapis.com') return;
-    // if (url.origin === 'https://maps.googleapis.com') return;
-    // if (url.origin === 'https://maps.gstatic.com') return;
-    // if (url.origin === 'https://maps.google.com') return;
-    // if (url.origin === 'https://googleapis.com') return; 
+    };
+
     if (url.origin === 'https://s3-media1.fl.yelpcdn.com') return;
     if (url.origin === 'https://s3-media2.fl.yelpcdn.com') return;
     if (url.origin === 'https://s3-media3.fl.yelpcdn.com') return;
     if (url.origin === 'https://s3-media4.fl.yelpcdn.com') return;
     if (url.pathname.startsWith('/mapfiles/')) return;
+    // Bypass Express backend API requests
+    if (url.port === '8443' || url.pathname.startsWith('/api/')) return;
 
     async function getResponsePromise() {
       const cache = await caches.open(cacheName);

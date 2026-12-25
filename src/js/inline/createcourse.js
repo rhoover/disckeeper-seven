@@ -115,6 +115,8 @@ let createNewCourse = {
   }, // end createCourse
 
   checkExistingCourses(courseObject, whichButton) {
+    console.log(courseObject);
+    
     fetch(`${baseURL}/api/checkCourses?id=${courseObject.id}`)
     .then(response => {
       return response.json()
