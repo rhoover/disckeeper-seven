@@ -19,8 +19,7 @@ export async function searchJsonDirectory(directory, searchKey) {
       const data = JSON.parse(content);
 
       const isMatch = Object.entries(searchKey).every(
-        ([key, value]) => data[key] === value
-      );
+        ([key, value]) => data[key] === value);
 
       if (isMatch) {
         matches.push(data);

@@ -58,6 +58,10 @@ const sharedHandler = async (req, res) => {
 };
 
 // Kept .get to match your current frontend calls (consider .delete later if updating client)
-routerDelete.get(Object.keys(ENDPOINT_FOLDERS).map((ep) => `/${ep}`), sharedHandler);
+// routerDelete.get(Object.keys(ENDPOINT_FOLDERS).map((endpoint) => `/${endpoint}`), sharedHandler);
+
+const routes = Object.keys(ENDPOINT_FOLDERS).map((endpoint) => `/${endpoint}`);
+
+routerDelete.get(routes, sharedHandler);
 
 export default routerDelete;

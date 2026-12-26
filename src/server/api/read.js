@@ -17,21 +17,6 @@ const sharedHandler = async (req, res) => {
 
   try {
     switch (endpoint) {
-      case "checkCourses": {
-        // they should all be {belongsTo: incomingID} or whatever the filter is so new searchjsondirectory handles things
-        const found = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {id: incomingID});
-        return res.json({ message: found.length === 0 ? "goodToGo" : "exists" });
-      }
-
-      case "existingCourses": {
-        const courses = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {belongsTo: incomingID});
-        return res.json({ message: "allcourses", courses });
-      }
-
-      case "checkUsers": {
-        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: incomingID});
-        return res.json({ message: found.length === 0 ? "notfound" : "found" });
-      }
 
       case "login": {
         const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: incomingID});
@@ -41,14 +26,29 @@ const sharedHandler = async (req, res) => {
         return res.json({ message: "found", found: found[0] });
       }
 
-      case "existingPlayers": {
-        const players = await searchJsonDirectory(path.join(DATA_DIR, "players"), {belongsTo: incomingID});
-        return res.json({ message: "allplayers", players });
+      case "checkCourses": {
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {id: incomingID});
+        return res.json({ message: found.length === 0 ? "goodToGo" : "exists" });
+      }
+
+      case "checkUsers": {
+        const found = await searchJsonDirectory(path.join(DATA_DIR, "users"), {id: incomingID});
+        return res.json({ message: found.length === 0 ? "notfound" : "found" });
       }
 
       case "checkPlayers": {
         const found = await searchJsonDirectory(path.join(DATA_DIR, "players"), {id: incomingID});
         return res.json({ message: found.length === 0 ? "ok" : "cant" });
+      }
+
+      case "existingCourses": {
+        const courses = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {belongsTo: incomingID});
+        return res.json({ message: "allcourses", courses });
+      }
+
+      case "existingPlayers": {
+        const players = await searchJsonDirectory(path.join(DATA_DIR, "players"), {belongsTo: incomingID});
+        return res.json({ message: "allplayers", players });
       }
 
       case "existingRounds": {
@@ -63,7 +63,7 @@ const sharedHandler = async (req, res) => {
     console.error(`Error in ${endpoint}:`, error);
     return res.status(500).json({ error: "Internal server error", details: error.message });
   }
-};
+}; //end sharedHandler
 
 routerRead.get(
   [
