@@ -136,10 +136,10 @@
   {#########################################}
   {# Round History Page Behavior #}
   {#########################################}
-  {% if page.fileSlug == 'roundhistory' %}
+  {% if page.fileSlug == 'listrounds' %}
   <!-- round hostory page behavior-->
     {% set js %}
-      {% include "../../js/inline/roundhistory.js" %}
+      {% include "../../js/inline/listrounds.js" %}
     {% endset %}
     <script>
       {{ js | jsmin | safe }}
