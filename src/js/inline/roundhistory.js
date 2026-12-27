@@ -78,7 +78,7 @@
             `;
             
           } else {
-          roundHistory.massageRoundsData(data.rounds);
+            roundHistory.massageRoundsData(data.rounds);
           };
         });
     }, // end getRounds
