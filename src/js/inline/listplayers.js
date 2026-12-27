@@ -2,6 +2,7 @@
   'use strict';
 
   // grab DOM elements
+  let primaryBlock = document.querySelector('.item-primary');
   let primaryName = document.querySelector('.item-primary-name');
   let regularSection = document.querySelector('.items');
   let successModal = document.querySelector('.success');
@@ -46,7 +47,11 @@
           return response.json();
         })
         .then(data => {
-          listPlayers.buildDOM (primaryPlayerObject, data.players);
+          if (data.players.length === 0) {
+            primaryBlock.insertAdjacentHTML('afterend', '<p class="item-primary-none">No players, create some <a href="/createplayer.html">Here</a></p>');
+          } else {
+            listPlayers.buildDOM (primaryPlayerObject, data.players); 
+          };
         });
 
     }, // end getPlayers

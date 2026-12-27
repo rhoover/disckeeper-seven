@@ -43,17 +43,17 @@ const sharedHandler = async (req, res) => {
 
       case "existingCourses": {
         const courses = await searchJsonDirectory(path.join(DATA_DIR, "courses"), {belongsTo: incomingID});
-        return res.json({ message: "allcourses", courses });
+        return res.json({ message: "allcourses", courses: courses });
       }
 
       case "existingPlayers": {
         const players = await searchJsonDirectory(path.join(DATA_DIR, "players"), {belongsTo: incomingID});
-        return res.json({ message: "allplayers", players });
+        return res.json({ message: "allplayers", players: players });
       }
 
       case "existingRounds": {
         const rounds = await searchJsonDirectory(path.join(DATA_DIR, "rounds"), {belongsTo: incomingID});
-        return res.json({ message: "allrounds", rounds });
+        return res.json({ message: "allrounds", rounds: rounds });
       }
 
       default:

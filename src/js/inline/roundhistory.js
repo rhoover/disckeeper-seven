@@ -65,7 +65,7 @@
         })
         .then(data => {
           
-          if (data.length == 0) {
+          if (data.rounds.length == 0) {
 
             statsEncourage.remove();
             // roundsSection.remove();

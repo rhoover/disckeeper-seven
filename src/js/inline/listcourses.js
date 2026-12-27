@@ -42,8 +42,14 @@
         .then(response => {
           return response.json();
         })
-        .then(data => {          
-          listCourses.buildDOM (data.courses);
+        .then(data => {
+          console.log(data);
+          
+          if (data.courses.length === 0) {
+            coursesListTemp.innerHTML = `<p class="items-placeholder">No Courses to display. Create some <a href="/createcourse.html">HERE</a></p>`;
+          } else {
+            listCourses.buildDOM (data.courses);
+          };
         });
     }, //end getCourses
 

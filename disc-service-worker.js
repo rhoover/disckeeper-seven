@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    let cacheName =  'discCache-zFzJrWL' ;
+    let cacheName =  'discCache-tHtxGQW' ;
 
     
   //get the array of urls
