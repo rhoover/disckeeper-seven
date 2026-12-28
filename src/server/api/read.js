@@ -5,6 +5,7 @@ import { searchJsonDirectory } from "./modules/searchdirectory.js";
 const routerRead = express.Router();
 
 // Resolve the data folder reliably relative to this file
+// testing comment
 const DATA_DIR = path.join(import.meta.dirname, "..", "data");
 
 const sharedHandler = async (req, res) => {
