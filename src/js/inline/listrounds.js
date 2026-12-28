@@ -70,9 +70,9 @@
             statsEncourage.remove();
             // roundsSection.remove();
             chooseText.remove();
-            chooseSection.remove();
+            // chooseSection.remove();
 
-            roundsWarning.innerHTML += `
+            chooseSection.innerHTML += `
               <p class="warning">You don't have any rounds saved yet,</p>
               <a href="/roundsetup.html" class="warning-link">Go ahead and start one!  ➤</a>
             `;
